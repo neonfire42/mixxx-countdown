@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<MixxxControllerPreset mixxxVersion="2.5.0+" schemaVersion="1">
+    <info>
+        <name>Pebble Countdown</name>
+        <description>Send read-only deck telemetry over a dedicated IAC bus.</description>
+    </info>
+    <controller id="Pebble Countdown">
+        <scriptfiles>
+            <file functionprefix="PebbleCountdown" filename="PebbleCountdown.js"/>
+        </scriptfiles>
+        <controls/>
+        <outputs/>
+    </controller>
+</MixxxControllerPreset>

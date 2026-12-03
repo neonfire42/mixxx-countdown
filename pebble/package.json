@@ -1,0 +1,23 @@
+{
+  "name": "mixxx-countdown",
+  "author": "Mixxx Countdown",
+  "version": "0.2.0",
+  "private": true,
+  "pebble": {
+    "displayName": "Mixxx Countdown",
+    "uuid": "17e631ba-5ec4-4a4a-8901-eade9f1359bd",
+    "sdkVersion": "3",
+    "enableMultiJS": true,
+    "usesPermissions": [
+      {
+        "name": "LocalNetwork",
+        "reason": "Read Mixxx deck timing from your Mac.",
+        "required": true
+      }
+    ],
+    "targetPlatforms": ["aplite", "basalt", "chalk", "diorite", "emery", "flint", "gabbro"],
+    "watchapp": {"watchface": false},
+    "messageKeys": ["Refresh", "DeckOne", "DeckTwo", "Status", "NearEnd"],
+    "resources": {"media": []}
+  }
+}
