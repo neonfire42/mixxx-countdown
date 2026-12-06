@@ -1,6 +1,6 @@
 # Mixxx Countdown for Pebble
 
-See how much time is left on both Mixxx decks and feel a short vibration when a playing deck crosses **30% remaining**. The countdown estimates time to the end at the current tempo. The app shows pauses, loops, and reverse playback. Keep the watch app open for warnings.
+See how much time is left on both Mixxx decks and feel two distinct vibration pulses when Mixxx raises its **end-of-track warning** for a playing deck. The countdown estimates time to the end at the current tempo. The app shows pauses, loops, and reverse playback. Keep the watch app open for warnings. Set the timing in **Mixxx → Preferences → Waveforms → End of track warning**. Mixxx samples the warning every 150 ms and the phone checks the bridge every 250 ms while the watch app is open. Update the controller mapping, bridge, and watch app together to enable the new warning.
 
 Mixxx sends read-only deck updates to the bridge through a virtual MIDI port. Your phone reads them over local Wi-Fi, then sends them to Pebble over Bluetooth. The runtime works offline.
 
@@ -45,7 +45,7 @@ py -m venv .venv
 ### Configure Mixxx and verify the phone connection
 
 1. In Mixxx, select **Preferences → Controllers → Open User Mapping Folder**. Copy both files from [mixxx](mixxx/) into that folder. Reopen Preferences and enable the **Pebble Countdown** mapping on the virtual MIDI port you created.
-2. Open `http://127.0.0.1:8765/decks` on the computer. A connected mapping reports `"live":true` even with empty decks. A playing deck exposes `remaining` in seconds and `remainingPercent`.
+2. Open `http://127.0.0.1:8765/decks` on the computer. A connected mapping reports `"live":true` even with empty decks. A playing deck exposes `remaining` in seconds and `remainingPercent`, plus Mixxx’s `endOfTrack` warning state with the current mapping.
 3. On your phone, open `http://BRIDGE_IP:8765/decks`, using the computer’s Wi-Fi IP. The phone and computer should be on the same trusted network. Allow local-network access for the Pebble phone app if prompted. Keep port 8765 off the public internet.
 
 ## Build and install the Pebble app

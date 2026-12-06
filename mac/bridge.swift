@@ -77,6 +77,7 @@ struct Deck: Codable {
     let state: String
     let remaining: Int?
     var remainingPercent: Int? = nil
+    var endOfTrack: Bool? = nil
 }
 
 func decodeDeck(flags: UInt8, seconds: Int) -> Deck {
@@ -110,6 +111,7 @@ final class Bridge {
     var shortMessage: [UInt8] = []
     var deckSeconds = [0, 0]
     var deckPercent: [Int?] = [nil, nil]
+    var deckWarning: [Bool?] = [nil, nil]
     var firstDeck: Deck?
     var bytesReceived = 0
     var framesReceived = 0
@@ -137,10 +139,14 @@ final class Bridge {
             deckSeconds[deck] = Int(first) + Int(second) * 128
         } else if first == 111 && second <= 100 {
             deckPercent[deck] = Int(second)
+        } else if first == 112 && second <= 1 {
+            deckWarning[deck] = second == 1
         } else if first == 110 && second < 16 {
             var state = decodeDeck(flags: second, seconds: deckSeconds[deck])
             if state.state == "playing" { state.remainingPercent = deckPercent[deck] }
+            if state.state == "playing" { state.endOfTrack = deckWarning[deck] }
             deckPercent[deck] = nil
+            deckWarning[deck] = nil
             if deck == 0 { firstDeck = state }
             else if let firstDeck {
                 record([firstDeck, state])
@@ -174,7 +180,7 @@ final class Bridge {
         if demo {
             let remaining = 40 - Int(now - started) % 41
             return Snapshot(live: true, decks: [
-                Deck(state: "playing", remaining: remaining, remainingPercent: (remaining * 100 + 39) / 40),
+                Deck(state: "playing", remaining: remaining, remainingPercent: (remaining * 100 + 39) / 40, endOfTrack: remaining <= 30),
                 Deck(state: "paused", remaining: nil)
             ])
         }
@@ -254,11 +260,13 @@ if arguments == ["--self-test"] {
     precondition(decode(Array(frame.dropLast())) == nil)
     bridge.latest = (snapshot.decks, bridge.started - 10)
     precondition(!bridge.snapshot(demo: false).live)
-    bridge.receiveMIDI([0xE0, 24, 0, 0xB0, 111, 30, 0xB0, 110, 3, 0xE1])
+    bridge.receiveMIDI([0xE0, 24, 0, 0xB0, 111, 30, 0xB0, 112, 1, 0xB0, 110, 3, 0xE1])
     bridge.receiveMIDI([20, 0, 0xB1, 110, 7])
     let updated = bridge.snapshot(demo: false)
     precondition(updated.decks[0].remaining == 24 && updated.decks[1].state == "looping")
     precondition(updated.decks[0].remainingPercent == 30)
+    precondition(updated.decks[0].endOfTrack == true)
+    precondition(updated.decks[1].endOfTrack == nil)
     precondition(bridge.framesReceived == 2)
     print("Bridge tests passed")
     exit(0)

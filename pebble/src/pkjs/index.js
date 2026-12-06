@@ -1,8 +1,9 @@
 // Use the Mac's Wi-Fi address. Example: http://192.168.1.50:8765/decks
 var BRIDGE_URL = 'http://YOUR_BRIDGE_IP:8765/decks';
-var WARNING_PERCENT = 30;
 var pending = false;
 var sending = false;
+var lastPayload = "";
+var lastSentAt = 0;
 
 function deckLabel(deck) {
   if (!deck) return '--:--';
@@ -22,17 +23,23 @@ function send(status, decks) {
   var warning = 0;
   for (var i = 0; i < 2; i++) {
     var deck = decks[i];
-    if (deck && deck.state === 'playing' && deck.remaining > 0 &&
-        Number.isFinite(deck.remainingPercent) && deck.remainingPercent <= WARNING_PERCENT) warning |= 1 << i;
+    if (deck && deck.state === 'playing' && deck.endOfTrack === true) warning |= 1 << i;
   }
-  sending = true;
-  function done() { sending = false; }
-  Pebble.sendAppMessage({
+  var message = {
     DeckOne: deckLabel(decks[0]),
     DeckTwo: deckLabel(decks[1]),
     Status: status,
     NearEnd: warning
-  }, done, done);
+  };
+  var payload = JSON.stringify(message);
+  // Send warning changes immediately and repeat unchanged state as a heartbeat.
+  if (payload === lastPayload && Date.now() - lastSentAt < 2000) return;
+  sending = true;
+  Pebble.sendAppMessage(message, function () {
+    lastPayload = payload;
+    lastSentAt = Date.now();
+    sending = false;
+  }, function () { sending = false; });
 }
 
 function poll() {
@@ -65,8 +72,11 @@ function poll() {
 
 Pebble.addEventListener('ready', function () {
   poll();
-  setInterval(poll, 1000);
+  setInterval(poll, 250);
 });
 Pebble.addEventListener('appmessage', function (event) {
-  if (event.payload.Refresh) poll();
+  if (event.payload.Refresh) {
+    lastPayload = "";
+    poll();
+  }
 });

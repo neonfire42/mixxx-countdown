@@ -17,13 +17,13 @@ class BridgeTest(unittest.TestCase):
             try:
                 with urlopen(url) as response:
                     self.assertFalse(json.load(response)["live"])
-                for message in ([0xE0, 24, 0], [0xB0, 111, 30], [0xB0, 110, 3],
+                for message in ([0xE0, 24, 0], [0xB0, 111, 30], [0xB0, 112, 1], [0xB0, 110, 3],
                                 [0xE1, 0, 0], [0xB1, 110, 1]):
                     telemetry.receive((message, 0))
                 with urlopen(url) as response:
                     payload = json.load(response)
                     self.assertEqual(payload["decks"], [
-                        {"state": "playing", "remaining": 24, "remainingPercent": 30},
+                        {"state": "playing", "remaining": 24, "remainingPercent": 30, "endOfTrack": True},
                         {"state": "paused"},
                     ])
                 with patch("bridge.time.monotonic", return_value=telemetry.updated_at + 3):

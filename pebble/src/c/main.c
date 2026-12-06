@@ -46,7 +46,13 @@ static void received(DictionaryIterator *iterator, void *context) {
 
   uint8_t next_warning = warning->value->uint32;
   bool live = strcmp(status, "TIME LEFT") == 0;
-  if (live && has_live_data && (next_warning & ~warning_mask)) vibes_short_pulse();
+  if (live && has_live_data && (next_warning & ~warning_mask)) {
+    static const uint32_t durations[] = {450, 150, 650};
+    vibes_enqueue_custom_pattern((VibePattern) {
+      .durations = durations,
+      .num_segments = ARRAY_LENGTH(durations),
+    });
+  }
   warning_mask = next_warning;
   has_live_data = live;
   render();

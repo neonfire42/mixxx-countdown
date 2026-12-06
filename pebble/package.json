@@ -1,7 +1,7 @@
 {
   "name": "mixxx-countdown",
   "author": "Mixxx Countdown",
-  "version": "0.2.0",
+  "version": "0.3.2",
   "private": true,
   "pebble": {
     "displayName": "Mixxx Countdown",

@@ -12,6 +12,7 @@ class Telemetry:
         self.lock = threading.Lock()
         self.seconds = [0, 0]
         self.percent = [None, None]
+        self.warning = [None, None]
         self.first = None
         self.latest = None
         self.updated_at = 0.0
@@ -29,9 +30,12 @@ class Telemetry:
                 self.seconds[deck] = first + second * 128
             elif first == 111 and second <= 100:
                 self.percent[deck] = second
+            elif first == 112 and second <= 1:
+                self.warning[deck] = bool(second)
             elif first == 110 and second < 16:
                 value = self.decode(deck, second)
                 self.percent[deck] = None
+                self.warning[deck] = None
                 if deck == 0:
                     self.first = value
                 elif self.first is not None:
@@ -51,6 +55,8 @@ class Telemetry:
         value = {"state": "playing", "remaining": self.seconds[deck]}
         if self.percent[deck] is not None:
             value["remainingPercent"] = self.percent[deck]
+        if self.warning[deck] is not None:
+            value["endOfTrack"] = self.warning[deck]
         return value
 
     def snapshot(self):

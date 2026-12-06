@@ -4,7 +4,7 @@ var PebbleCountdown = {
     init: function () {
         console.log("Pebble Countdown mapping started");
         PebbleCountdown.publish();
-        PebbleCountdown.timer = engine.beginTimer(500, PebbleCountdown.publish);
+        PebbleCountdown.timer = engine.beginTimer(150, PebbleCountdown.publish);
     },
 
     shutdown: function () {
@@ -33,6 +33,8 @@ var PebbleCountdown = {
             // Pitch bend carries the 14-bit seconds value. CC 110 commits the deck state.
             midi.sendShortMsg(0xE0 + deck - 1, remaining & 127, remaining >> 7);
             midi.sendShortMsg(0xB0 + deck - 1, 111, remainingPercent);
+            var warning = flags === 3 && engine.getValue(group, "end_of_track") > 0;
+            midi.sendShortMsg(0xB0 + deck - 1, 112, warning ? 1 : 0);
             midi.sendShortMsg(0xB0 + deck - 1, 110, flags);
         }
     }
